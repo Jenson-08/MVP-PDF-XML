@@ -6,6 +6,40 @@ Prototype that **reads a related PDF and XML, extracts the relevant information 
 
 ---
 
+## Quick start
+
+```bash
+# 1) Install dependencies
+pip install -r requirements.txt
+
+# 2) Generate the sample PDF + XML (with intentional discrepancies)
+python samples/make_samples.py
+```
+
+**Option A — Web UI:**
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Opens in the browser. Pick the mapping profile, upload a PDF and an XML, and click **Validate** to see the summary and discrepancy table.
+
+**Option B — CLI:**
+
+```bash
+python cli.py --pdf samples/return_ca.pdf \
+              --xml samples/return_ca.xml \
+              --profile config/profiles/ca_form540.yaml \
+              --html reports/report.html \
+              --json reports/report.json
+```
+
+Prints a colored summary table to the console and, if `--html`/`--json` are given, also writes those reports. Exit code is `1` if there are errors (handy for CI).
+
+See [section 9](#9-how-to-run) for more detail and how to run the tests.
+
+---
+
 ## 1. What it does (requirement coverage)
 
 | # | Requirement | How it's met |
