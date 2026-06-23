@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Return schemaVersion="2025v1.0">
+  <!-- Technical/transmission section: the validator IGNORES it by design -->
+  <TransmissionHeader>
+    <Timestamp>2025-02-10T09:30:00</Timestamp>
+    <TransmitterId>TX-000999</TransmitterId>
+  </TransmissionHeader>
+
+  <Filer>
+    <Primary>
+      <SSN>555123456</SSN>
+      <Name>Samuel Smith Jr.</Name>
+      <DateOfBirth>1985-06-15</DateOfBirth>
+    </Primary>
+  </Filer>
+
+  <StateReturn>
+    <PrincipalResidenceCounty>Santa Clara</PrincipalResidenceCounty>
+    <FilingStatus>Single</FilingStatus>            <!-- DISCREPANCY: PDF says Married/RDP -->
+    <FederalAGI>83150</FederalAGI>
+    <SubtotalAfterSubtractions>86020</SubtotalAfterSubtractions>
+    <TotalTax>2970</TotalTax>                      <!-- DISCREPANCY: PDF says 2,870 -->
+    <HealthcareCoverage>true</HealthcareCoverage>  <!-- XML only, allowed -->
+  </StateReturn>
+</Return>

@@ -1,0 +1,14 @@
+# MVP core
+pdfplumber>=0.11      # Text/table extraction from text-based PDFs
+lxml>=5.0             # Parsing and XPath over the XML/batch
+PyYAML>=6.0           # Loading of mapping profiles
+rich>=13.0            # Console reporting
+
+# Sample data generation
+reportlab>=4.0        # Creates the sample PDF
+
+# Optional web interface
+streamlit>=1.30       # Minimal UI for uploading files (optional)
+
+# Tests (optional)
+pytest>=8.0

@@ -1,0 +1,128 @@
+# =============================================================================
+# Mapping profile: California Form 540 (example based on the KT demo).
+#
+# This file is ALL that's needed to support a form:
+#   - how to locate each field in the PDF (regex or anchor)
+#   - how to locate it in the XML (xpath)
+#   - how to compare it (comparator) and whether it is required
+#
+# For a new State/form, copy this file and adjust the patterns.
+# =============================================================================
+profile: "CA_Form540_2025"
+description: "California resident income tax return — PDF↔XML mapping (demo)"
+
+xml:
+  namespaces: {}        # The sample XML does not use namespaces. If it did: {ns: "uri"}
+
+# Schema version validation (global rule mentioned in the KT).
+schema_version:
+  xml_xpath: "/Return/@schemaVersion"
+  expected: "2025v1.0"
+
+# Fields that may be in the XML but NOT printed in the PDF (not an error).
+# Per the KT: date of birth, healthcare coverage, etc.
+pdf_only_allowed:
+  - primary_dob
+  - healthcare_coverage
+
+fields:
+  - key: primary_ssn
+    label: "Taxpayer SSN"
+    required: true
+    comparator: ssn
+    pdf:
+      strategy: regex
+      pattern: "SSN[:\\s]*([0-9]{3}-?[0-9]{2}-?[0-9]{4})"
+    xml:
+      xpath: "//Filer/Primary/SSN"
+
+  - key: primary_name
+    label: "Taxpayer name"
+    required: true
+    comparator: text
+    pdf:
+      strategy: anchor
+      label: "Taxpayer Name"
+      look: same_line
+    xml:
+      xpath: "//Filer/Primary/Name"
+
+  - key: primary_dob
+    label: "Date of birth"
+    required: false
+    comparator: date
+    pdf:
+      strategy: regex
+      pattern: "DOB[:\\s]*([0-9/\\-]+)"     # Not printed in many States.
+    xml:
+      xpath: "//Filer/Primary/DateOfBirth"
+
+  - key: residence_county
+    label: "Principal residence county"
+    required: false
+    comparator: text
+    pdf:
+      strategy: anchor
+      label: "Principal Residence"
+      look: same_line
+    xml:
+      xpath: "//StateReturn/PrincipalResidenceCounty"
+
+  - key: filing_status
+    label: "Filing status"
+    required: true
+    comparator: text
+    pdf:
+      strategy: anchor
+      label: "Filing Status"
+      look: same_line
+    xml:
+      xpath: "//StateReturn/FilingStatus"
+
+  - key: federal_agi
+    label: "Federal adjusted gross income (AGI)"
+    required: true
+    comparator: money
+    options:
+      blank_as_zero: true
+      tolerance: 0
+    pdf:
+      strategy: regex
+      pattern: "Federal AGI[^0-9\\-]*([\\-0-9,\\.]+)"
+    xml:
+      xpath: "//StateReturn/FederalAGI"
+
+  - key: subtotal_after_subtractions
+    label: "Subtotal after subtractions"
+    required: true
+    comparator: money
+    options:
+      blank_as_zero: true
+    pdf:
+      # In the PDF this appears as 'Subtract line 14 from line 13'; in the
+      # XML as 'SubtotalAfterSubtractions'. The mapping resolves that naming
+      # difference.
+      strategy: regex
+      pattern: "Subtract line 14 from line 13[^0-9\\-]*([\\-0-9,\\.]+)"
+    xml:
+      xpath: "//StateReturn/SubtotalAfterSubtractions"
+
+  - key: total_tax
+    label: "Total tax"
+    required: true
+    comparator: money
+    pdf:
+      strategy: regex
+      pattern: "Total Tax[^0-9\\-]*([\\-0-9,\\.]+)"
+    xml:
+      xpath: "//StateReturn/TotalTax"
+
+  - key: healthcare_coverage
+    label: "Healthcare coverage"
+    required: false
+    comparator: text
+    pdf:
+      strategy: regex
+      pattern: "Healthcare Coverage[:\\s]*([A-Za-z]+)"   # Usually not in the PDF.
+    xml:
+      xpath: "//StateReturn/HealthcareCoverage"
